@@ -115,7 +115,8 @@ looping); activities 18 and up use waves of set 2 (the Pokémon cries).
 ```
 
 - `len` = number of bytes after `00 00`, plus 1 (`07` for one step, `13` for five steps).
-- `repeat`: `01` once, `03` three times, `1f` loops until another activity plays.
+- `repeat`: number of repeats (`01` once, `03` three times, `14` twenty times); `1f` loops until another activity
+  plays, and a ball playing an endless loop never goes to sleep, even disconnected.
 - `duration` in 50 ms units.
 - Colours are 4 bits per channel. The high nibble of the third byte (`F`) is `0` or `1` in the stored patterns:
   probably a fade flag, unconfirmed.

@@ -69,8 +69,8 @@ python pbp_analyse.py [first log line] [-p]
 ## pbp_effets.py
 
 Builds the custom game effects of [Custom Activities](Custom-Activities#custom-vibrations) and writes them as a frame
-file for the bench's `essais` command: LED patterns 60 to 68, activities 70 to 79 (one per game event) and 100 (ambient
-cyan light), and with `--vibrations` the three 200 Hz vibration waves (set 0, slots 24 to 26, also saved as WAV files).
+file for the bench's `essais` command: LED patterns 60 to 69, activities 70 to 79 (one per game event), 100 (ambient
+cyan light, 10 s) and 101 (light off), and with `--vibrations` the three 200 Hz vibration waves (set 0, slots 24 to 26, also saved as WAV files).
 Edit the tables at the top (`VIBRATIONS`, `MOTIFS`, `EFFETS`) to design your own.
 
 ```
@@ -80,7 +80,7 @@ python pbp_effets.py [--vibrations] [--activites 79,100] [frames.txt]
 `--activites` writes only those activities and their LED patterns (to add to a ball that already has the others). The
 flash can only be written on blank bytes: check every target slot with `88` first (its CRC must equal the CRC32 of the
 same number of `ff` bytes), and pick other indices if a slot is not blank. Status bytes are written last, and the frame
-file ends with a read of the status bytes of activities 70 to 100.
+file ends with a read of the status bytes of activities 70 to 101.
 
 ## Firmware analysis
 

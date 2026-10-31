@@ -29,6 +29,8 @@ Pokémon, keys).
 - `0c` with a non-zero value suspends features: activities are accepted but nothing happens. Fix:
   `0c 04 00 00 00 00 00`.
 - `86` set to 2 puts the ball into a pairing-like LED state. Fix: `86 01 00 01`.
+- An endless LED loop (`repeat` = `1f`, including the ball's own activity 3) keeps the ball awake forever, even
+  after disconnection. Fix: play an activity with a one-shot LED pattern (on our ball, 180 or our 101).
 - `85` rewrites the u16 table at `0x53198`. Note the original values (`84` reads them) before changing any.
 
 ## Erasing

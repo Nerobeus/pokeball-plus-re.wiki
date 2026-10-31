@@ -70,6 +70,12 @@ Read the records back with `0b` (or compare `88` CRCs with your dump), then:
 The ball turns pink. The pattern loops (`repeat` = `1f`) until another activity plays; any activity with an LED
 pattern stops it.
 
+> **Avoid endless loops in practice.** A ball that is playing an activity never goes to sleep, even after the
+> host disconnects or disappears: with a `1f` pattern left running, the ball stays lit until its battery runs out.
+> Use a finite repeat count (we use `14`, 20 repeats) and have the host replay the pattern while it is connected.
+> The ball's own activity 3 (light vibration) also starts an endless LED loop (pattern 10); activity 13 gives the
+> same vibration with no light.
+
 ## Pitfalls we hit
 
 - **State byte missing.** The ball accepts `03` with status `00` and does nothing. Both the state byte and the record
@@ -170,13 +176,16 @@ activity per event combines a LED pattern and a vibration, so the game sends a s
 | 77 | level up | 2: the ball's own rainbow | 24: short tap |
 | 78 | defeat | 67: slow dark red | 26: long |
 | 79 | hit landed on the enemy | none | 24: short tap |
-| 100 | ambient light (between effects) | 68: interface cyan `0x22E4FF`, looping (rep `1f`) | none |
+| 100 | ambient light (between effects) | 68: interface cyan `0x22E4FF`, 0.5 s × 20 (rep `14`) | none |
+| 101 | light off (played before the watch releases the ball) | 69: black, once | none |
 
 The status bytes of the activities are written last, so an activity only becomes valid once complete. The game
-(an ESP32-S3 watch) reads the status bytes of activities 70 to 100 at connection with one `0b` read of 0x55046,
-31 bytes (a 42-byte reply: the watch exchanges the MTU first; without it, notifications stop at 20 bytes). If 70 to
-79 and 100 are not all `00` (another ball), it falls back to the ball's activity 3.
+(an ESP32-S3 watch) reads the status bytes of activities 70 to 101 at connection with one `0b` read of 0x55046,
+32 bytes (a 43-byte reply: the watch exchanges the MTU first; without it, notifications stop at 20 bytes). If 70 to
+79, 100 and 101 are not all `00` (another ball), it falls back to the ball's activity 13 (light vibration, no LED).
 
-A looping LED pattern (rep `1f`) stays on until another activity with a LED pattern plays; an activity without a
-LED pattern (79: vibration only) leaves it on. The watch replays the ambient activity once each effect is over
-(effect length + margin, at most one command per 0.4 s since the ball drops a command that arrives while it is busy).
+An LED pattern stays on until it ends or another activity with an LED pattern plays; an activity without an LED
+pattern (79: vibration only) leaves it on. The ambient light lasts 10 s: the watch replays it once each effect is
+over and every 8 s (at most one command per 0.4 s, since the ball drops a command that arrives while it is busy),
+and plays activity 101 before it disconnects. If the watch crashes or leaves, the light goes off within 10 s and
+the ball can sleep. A first version used an endless loop (`1f`): the ball never went to sleep.
