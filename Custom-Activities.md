@@ -155,7 +155,7 @@ wav = (b'RIFF' + struct.pack('<I', 4 + len(fmt) + 12 + 8 + len(data)) + b'WAVE' 
 
 ### Light plus vibration: game effects
 
-`tools/pokeball/pbp_effets.py` builds a full set for a game and writes it through the bench (`essais` command). One
+[`pbp_effets.py`](https://github.com/Nerobeus/pokeball-plus-re/blob/main/pbp_effets.py) builds a full set for a game and writes it through the bench (`essais` command). One
 activity per event combines a LED pattern and a vibration, so the game sends a single `03` command per event:
 
 | Activity | Event | LED pattern | Wave (set 0) |
